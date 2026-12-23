@@ -1,0 +1,13 @@
+# Every public claim must be recorded here with a primary source, owner,
+# approval and expiry date. `pnpm launch:check` fails on unresolved
+# placeholders, missing fields, future retrieval dates or expired claims.
+# Remove the example entry and add the product's real claims before launch.
+claims:
+  - id: "example-claim"
+    claim: "[SOURCE_NEEDED: exact public wording of the claim]"
+    source_url: "[SOURCE_NEEDED: primary source URL, https only]"
+    retrieved_at: "2026-12-21"
+    owner: "[SOURCE_NEEDED: accountable owner]"
+    legal_basis: "[SOURCE_NEEDED: evidence file or legal basis]"
+    approved_by: "[SOURCE_NEEDED: approver]"
+    expires_at: "2027-06-30"

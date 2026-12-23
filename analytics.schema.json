@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:project-template:analytics-inventory:v1",
+  "title": "Analytics and monitoring vendor inventory",
+  "description": "Describes every analytics, monitoring and consent-related script that may run on the site. Keep docs/analytics/inventory.json synchronized with deployed vendors and the cookie notice.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "updated_at", "vendors"],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date"
+    },
+    "vendors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "purpose",
+          "enabled",
+          "requires_consent",
+          "cookies",
+          "sends_pii",
+          "data_region",
+          "redaction"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 1
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "requires_consent": {
+            "type": "boolean"
+          },
+          "cookies": {
+            "type": "boolean"
+          },
+          "sends_pii": {
+            "const": false
+          },
+          "data_region": {
+            "type": "string",
+            "minLength": 1
+          },
+          "redaction": {
+            "type": "string",
+            "minLength": 1
+          },
+          "consent_gate": {
+            "type": "string",
+            "minLength": 1
+          },
+          "endpoint": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://"
+          },
+          "notes": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

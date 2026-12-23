@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-21",
+  "vendors": [
+    {
+      "id": "vercel-web-analytics",
+      "name": "Vercel Web Analytics",
+      "purpose": "Anonymous page-view measurement without cookies.",
+      "enabled": true,
+      "requires_consent": false,
+      "cookies": false,
+      "sends_pii": false,
+      "data_region": "Vercel global edge network; anonymous visitor identifiers reset within 24 hours.",
+      "redaction": "beforeSend strips query strings, fragments and drops sensitive routes via src/lib/analytics-redaction.ts."
+    },
+    {
+      "id": "vercel-speed-insights",
+      "name": "Vercel Speed Insights",
+      "purpose": "Anonymous Core Web Vitals and performance measurement without cookies.",
+      "enabled": true,
+      "requires_consent": false,
+      "cookies": false,
+      "sends_pii": false,
+      "data_region": "Vercel global edge network.",
+      "redaction": "beforeSend strips query strings, fragments and drops sensitive routes via src/lib/analytics-redaction.ts."
+    },
+    {
+      "id": "sentry",
+      "name": "Sentry",
+      "purpose": "Error and performance monitoring when NEXT_PUBLIC_SENTRY_DSN is configured.",
+      "enabled": true,
+      "requires_consent": false,
+      "cookies": false,
+      "sends_pii": false,
+      "data_region": "Sentry region selected by the project DSN.",
+      "redaction": "Sentry dataCollection disables user info, cookies, headers, query params, bodies and stack local variables; session replay is disabled because replay integrations are not loaded and sample rates are zero."
+    },
+    {
+      "id": "posthog-cloud-eu",
+      "name": "PostHog Cloud EU",
+      "purpose": "Product analytics, enabled only when a product genuinely needs behavioral analytics.",
+      "enabled": false,
+      "requires_consent": true,
+      "cookies": true,
+      "sends_pii": false,
+      "data_region": "EU (Frankfurt).",
+      "endpoint": "https://eu.i.posthog.com",
+      "redaction": "Mask all inputs and text; never send PII; disable replay on auth, billing and other sensitive routes.",
+      "consent_gate": "Not installed. Before enabling: add an approved CMP (Cookiebot, CookieYes or Axeptio), block cookies and identify calls until opt-in, and update the cookie notice."
+    }
+  ]
+}

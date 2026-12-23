@@ -1,0 +1,24 @@
+# Operator profile required before launch. Replace every [SOURCE_NEEDED] value
+# and keep the published legal pages in sync with these details.
+# Validated by `pnpm launch:check`.
+operator:
+  legal_name: "[SOURCE_NEEDED: registered legal entity name]"
+  trading_name: "[SOURCE_NEEDED: trading name, or state it is the same as the legal name]"
+  entity_type: "[SOURCE_NEEDED: legal form, for example sole trader, Ltd or GmbH]"
+  registration_number: "[SOURCE_NEEDED: company or registration number, or N/A with reason]"
+  vat_id: "[SOURCE_NEEDED: VAT ID, or state not VAT registered]"
+  registered_address: "[SOURCE_NEEDED: full registered address]"
+  business_address: "[SOURCE_NEEDED: full business address if different, otherwise state same as registered]"
+  country: "[SOURCE_NEEDED: ISO 3166-1 alpha-2 country code]"
+  representative: "[SOURCE_NEEDED: authorised representative if required, otherwise state not required with reason]"
+contacts:
+  privacy: "[SOURCE_NEEDED: privacy email or https form URL]"
+  security: "[SOURCE_NEEDED: security email or https form URL]"
+  accessibility: "[SOURCE_NEEDED: accessibility feedback email or https form URL]"
+  legal: "[SOURCE_NEEDED: legal notices email or https form URL]"
+  dpo: "[SOURCE_NEEDED: DPO email or https form URL, or 'Not required: <reason>']"
+legal_inputs:
+  retention: "[SOURCE_NEEDED: retention periods for account, application, error-log and analytics data]"
+  dpa: "[SOURCE_NEEDED: DPA and subprocessor approach for customers, or state not offered with reason]"
+  eaa_scope: "[SOURCE_NEEDED: whether the European Accessibility Act applies and which services it covers]"
+  legal_signoff: "[SOURCE_NEEDED: reviewing counsel/legal owner and date for each target market]"

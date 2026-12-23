@@ -1,0 +1,4 @@
+-- Intentionally empty.
+-- Never commit real user data, service-role keys or production identifiers here.
+-- Integration tests create isolated users and tenant fixtures through the admin API.
+-- If local-only seed data is needed, load it from an untracked file.

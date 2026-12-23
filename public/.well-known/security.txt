@@ -1,0 +1,7 @@
+# Security contact and disclosure metadata published at
+# /.well-known/security.txt. Replace placeholders and keep Expires in the future.
+Contact: [SOURCE_NEEDED: mailto:security@example.com]
+Expires: 2027-06-30T00:00:00.000Z
+Policy: [SOURCE_NEEDED: https://example.com/security-policy]
+Preferred-Languages: en
+Canonical: [SOURCE_NEEDED: https://example.com/.well-known/security.txt]
