@@ -59,18 +59,16 @@ When drift fails in CI:
 2. Replace `src/lib/db/types.ts` with the artifact contents and commit it.
 3. Re-run `pnpm verify` locally and push.
 
-Local type generation needs a running local (or linked) database. If Docker is unavailable on your machine, use CI to generate the artifact instead of hand-editing types. To generate from a linked hosted dev project:
+Local type generation needs a running local database. If Docker is unavailable on your machine, use the CI `generated-db-types` artifact instead of hand-editing types.
 
-```bash
-supabase link --project-ref "$SUPABASE_DEV_PROJECT_REF"
-supabase gen types typescript --remote > src/lib/db/types.ts
-```
+`supabase gen types typescript --remote` can emit different formatting/metadata from local generation (observed an extra `__InternalSupabase` block and quoting differences). The CI drift check and `pnpm db:types:check` compare against local generation, so do not replace the committed file with remote output. Use remote generation for inspection only.
 
 `supabase link` may prompt for the database password; never put it in shell history, logs or chat. Do not link or run migrations against production from a workstation.
 
 ## Hosted environments and remote migrations
 
 - Remote migrations happen only through protected CI/CD with scoped deployment credentials, after PR review and green checks. Agent shells must never run `supabase db push`, `supabase db reset --remote`, or ad hoc dashboard SQL against dev, staging or production.
+- Migration history versions are derived from migration filename timestamps. If a hosted database is bootstrapped outside CI (for example through API/MCP/dashboard tooling), align the migration filename with the version recorded in remote history before enabling CI pushes; otherwise `supabase db push` will try to reapply an already-applied migration.
 - Scope MCP/database tooling to the designated dev project for inspection. Production database access is read-only by default and break-glass actions need an incident record.
 - Prefer a small number of separate projects (dev, staging/preview, production) with matching Postgres major version (`config.jsonc` pins 17; verify the hosted project with `SHOW server_version;`).
 - Configure authentication in each hosted environment before launch: custom SMTP, exact redirect URL allowlists, leaked-password protection, CAPTCHA, rate limits, MFA/TOTP for admins and AAL2 checks for privileged actions.
@@ -82,3 +80,4 @@ supabase gen types typescript --remote > src/lib/db/types.ts
 - **RLS tests fail only for anon:** `anon` should have no table grants by default. A policy without `GRANT` is unreachable; do not add grants to silence a test unless the data is intentionally public.
 - **Empty update/delete results instead of an error:** PostgREST filters rows via `USING`. Tests should assert both the empty result and that the admin client sees no change.
 - **Type drift after changing only functions:** private helper functions are not part of the `public` generated types, but public tables, enums and functions are. Regenerate and commit.
+- **Security advisor warns about `public.rls_auto_enable()`:** a hosted project with Supabase's optional automatic-RLS event trigger exposes that SECURITY DEFINER helper to anon/authenticated. Confirm ownership before removing or restricting it; it is not created by the starter migration.

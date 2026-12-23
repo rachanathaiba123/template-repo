@@ -9,8 +9,8 @@ This template ships with `pnpm verify` green and `pnpm launch:check` intentional
 - [ ] CI is green on the release PR, including `db` (migrations replay, RLS integration tests, generated-type drift) and `e2e-a11y` jobs
 - [ ] `src/lib/db/types.ts` matches the generated artifact from the migrated database
 - [ ] `pnpm test:integration`, `pnpm test:e2e` and `pnpm test:a11y` pass (locally where possible and in CI)
-- [ ] Branch protection requires the CI checks; no direct pushes to `main`
-- [ ] Vercel preview deployment verified: home, legal pages, `/api/health`, auth flow, error page
+- [ ] Branch protection requires the CI checks; no direct pushes to `main` (GitHub Free cannot protect private personal repos; use a public repo or paid plan)
+- [ ] Vercel preview deployment verified: home, legal pages, `/api/health`, auth flow, error page; `main` production deployments remain disabled until launch sign-off
 - [ ] Sentry receives a non-PII test error from the preview release (no replay, no default PII)
 - [ ] Vercel Web Analytics + Speed Insights load on the deployed domain and `/account`, `/billing`, `/api` etc. are excluded; no PII in payloads
 - [ ] `docs/runbooks/security-headers.md` CSP gaps resolved or explicitly accepted with an expiry; headers verified on the deployed domain
