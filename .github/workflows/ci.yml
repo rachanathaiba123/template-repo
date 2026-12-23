@@ -73,6 +73,7 @@ jobs:
       - name: Replay migrations and seed from zero
         run: supabase db reset
       - name: Run RLS integration tests
+        # Keep local keys in this step only; never write them to GITHUB_ENV or logs.
         run: |
           set -euo pipefail
           status_env="$(
@@ -80,7 +81,7 @@ jobs:
               --override-name api.url=NEXT_PUBLIC_SUPABASE_URL \
               --override-name auth.publishable_key=NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY \
               --override-name auth.secret_key=SUPABASE_SERVICE_ROLE_KEY \
-              | sed -E 's/^([A-Za-z_][A-Za-z0-9_]*)="?(.*)"?$/\1=\2/'
+              | sed -E 's/^([A-Za-z_][A-Za-z0-9_]*)="(.*)"$/\1=\2/'
           )"
           while IFS= read -r line; do
             case "$line" in
