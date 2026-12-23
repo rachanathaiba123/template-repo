@@ -64,21 +64,37 @@ jobs:
         with:
           version: 3.7.0
       - name: Start local Supabase stack
-        run: supabase start
+        run: |
+          if ! supabase start > /tmp/supabase-start.log 2>&1; then
+            grep -viE 'secret|publishable|anon_key|service_role|jwt|password' /tmp/supabase-start.log | tail -n 60
+            exit 1
+          fi
+          rm -f /tmp/supabase-start.log
       - name: Replay migrations and seed from zero
         run: supabase db reset
-      - name: Export local Supabase variables
+      - name: Run RLS integration tests
         run: |
           set -euo pipefail
-          supabase status -o env \
-            --override-name api.url=NEXT_PUBLIC_SUPABASE_URL \
-            --override-name auth.publishable_key=NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY \
-            --override-name auth.secret_key=SUPABASE_SERVICE_ROLE_KEY \
-            | grep -E '^[A-Za-z_][A-Za-z0-9_]*=' \
-            | sed -E 's/^([A-Za-z_][A-Za-z0-9_]*)="(.*)"$/\1=\2/' \
-            >> "$GITHUB_ENV"
-      - name: Run RLS integration tests
-        run: pnpm test:integration
+          status_env="$(
+            supabase status -o env \
+              --override-name api.url=NEXT_PUBLIC_SUPABASE_URL \
+              --override-name auth.publishable_key=NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY \
+              --override-name auth.secret_key=SUPABASE_SERVICE_ROLE_KEY \
+              | sed -E 's/^([A-Za-z_][A-Za-z0-9_]*)="?(.*)"?$/\1=\2/'
+          )"
+          while IFS= read -r line; do
+            case "$line" in
+              NEXT_PUBLIC_SUPABASE_URL=*|NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=*|SUPABASE_SERVICE_ROLE_KEY=*)
+                key="${line%%=*}"
+                value="${line#*=}"
+                export "${key}=${value}"
+                if [ "$key" != "NEXT_PUBLIC_SUPABASE_URL" ]; then
+                  printf '::add-mask::%s\n' "$value"
+                fi
+                ;;
+            esac
+          done <<< "$status_env"
+          pnpm test:integration
       - name: Regenerate database types
         run: pnpm db:types
       - name: Upload generated database types

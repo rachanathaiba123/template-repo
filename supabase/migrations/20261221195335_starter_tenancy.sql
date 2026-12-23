@@ -185,9 +185,15 @@ alter table public.organizations enable row level security;
 alter table public.memberships enable row level security;
 alter table public.notes enable row level security;
 
-create policy "organizations_select_members"
+-- Creators can read the organization they just inserted alongside members.
+-- INSERT ... RETURNING checks SELECT policies before the AFTER INSERT trigger
+-- adds the owner membership, so membership-only visibility breaks insert().select().
+create policy "organizations_select_members_or_creators"
   on public.organizations for select to authenticated
-  using (private.is_org_member(id));
+  using (
+    private.is_org_member(id)
+    or created_by = (select auth.uid())
+  );
 
 create policy "organizations_insert_self"
   on public.organizations for insert to authenticated

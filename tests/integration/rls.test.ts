@@ -206,6 +206,11 @@ describe("starter schema row level security", () => {
     const deleteAttempt = await userA.from("notes").delete().eq("id", noteBId).select("id");
     expect(deleteAttempt.data ?? []).toEqual([]);
 
+    const spoofedOrg = await userA
+      .from("organizations")
+      .insert({ name: "Spoofed tenant", created_by: userBId });
+    expect(spoofedOrg.error).not.toBeNull();
+
     const membershipAttempt = await userA
       .from("memberships")
       .insert({ organization_id: orgBId, user_id: userAId, role: "owner" });

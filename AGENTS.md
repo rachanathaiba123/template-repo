@@ -30,7 +30,7 @@ pnpm build              # production build
 pnpm format             # prettier --write
 pnpm format:check       # prettier --check
 pnpm lint               # eslint
-pnpm typecheck          # tsc --noEmit
+pnpm typecheck          # next typegen && tsc --noEmit
 pnpm test:unit          # vitest unit/component tests
 pnpm test:integration   # Supabase RLS tests (local stack required)
 pnpm test:e2e           # Playwright e2e
