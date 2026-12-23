@@ -54,8 +54,21 @@ export default withSentryConfig(nextConfig, {
   org: process.env.SENTRY_ORG,
   project: process.env.SENTRY_PROJECT,
   authToken: process.env.SENTRY_AUTH_TOKEN,
-  silent: !process.env.CI,
-  sourcemaps: {
-    disable: !sentryConfigured,
-  },
+  silent: !sentryConfigured || !process.env.CI,
+  telemetry: false,
+  ...(sentryConfigured
+    ? {}
+    : {
+        release: {
+          create: false,
+          finalize: false,
+          inject: false,
+          setCommits: false as const,
+          deploy: false as const,
+        },
+        sourcemaps: {
+          upload: false,
+          injectDebugIds: false,
+        },
+      }),
 });

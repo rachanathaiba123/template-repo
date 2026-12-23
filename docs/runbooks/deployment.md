@@ -18,8 +18,9 @@ Use this runbook to wire a product built from this template to Vercel, Sentry an
 | `SENTRY_ORG`, `SENTRY_PROJECT`         | Build only            | Required with `SENTRY_AUTH_TOKEN` for source map uploads                     |
 
 3. `vercel.json` disables Git deployments from `main` (`git.deploymentEnabled.main: false`) so previews do not silently become a production launch. Pushes to other branches and pull requests still create preview deployments. Remove or change this setting only after legal sign-off, a passing `pnpm launch:check`, and production env/secrets are configured. This is a deployment guardrail, not a replacement for Git branch protection.
-4. Configure any custom domain only when launching; verify DNS/TLS and update `NEXT_PUBLIC_SITE_URL`. Preview/practice environments do not need a custom domain.
-5. Verify each preview deployment for `/`, legal pages, `/api/health`, security headers and CSP (see `docs/runbooks/security-headers.md`). Vercel Web Analytics and Speed Insights are cookieless and need no env vars; keep `beforeSend` redaction. Do not enable PostHog before consent gating is approved.
+4. Vercel classifies the first deployment of any new project as `production`, even when triggered from a non-production branch or an explicit preview target. During preview-only bootstrap, set only Preview env vars (no production secrets), keep Deployment Protection/Vercel Authentication enabled and add no custom domain. Every later deployment from a non-`main` branch is a preview; `vercel.json` keeps future `main` production deployments disabled until launch.
+5. Configure any custom domain only when launching; verify DNS/TLS and update `NEXT_PUBLIC_SITE_URL`. Preview/practice environments do not need a custom domain.
+6. Verify each preview deployment for `/`, legal pages, `/api/health`, security headers and CSP (see `docs/runbooks/security-headers.md`). Vercel Web Analytics and Speed Insights are cookieless and need no env vars; keep `beforeSend` redaction. Do not enable PostHog before consent gating is approved.
 
 ## Sentry
 
@@ -51,3 +52,5 @@ Use this runbook to wire a product built from this template to Vercel, Sentry an
 - Light `--muted-foreground` in `src/app/globals.css` is `oklch(0.5 0 0)` to keep muted code chips above WCAG AA contrast; recheck contrast if theme tokens change.
 - Quote-safe `supabase status -o env` parsing matters: strip surrounding double quotes without leaking values, mask publishable/service-role values, and keep them in the test step only (never `$GITHUB_ENV` or raw logs).
 - Hosted Supabase projects with the optional automatic-RLS event trigger include `public.rls_auto_enable()`, a SECURITY DEFINER helper that can raise anon/authenticated advisor warnings. Confirm ownership before changing platform tooling; it is not created by the starter migration.
+- Pin `engines.node` to `26.x` rather than `>=26.0.0`: Vercel treats an open-ended engine range as permission to auto-upgrade to future major versions and logs a warning.
+- Sentry's bundler plugin deprecated `sourcemaps.disable`; use `sourcemaps.upload` and `sourcemaps.injectDebugIds` booleans (and `telemetry: false` if desired) with `withSentryConfig`.
