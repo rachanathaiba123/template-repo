@@ -1,0 +1,12 @@
+# Accessibility commitments backing /accessibility. Keep this aligned with the
+# page and docs/legal/operator.yaml. `pnpm launch:check` enforces the targets
+# and blocks an "audited" status without audit evidence.
+statement_url: "/accessibility"
+conformance_status: "not_assessed" # not_assessed | audit_in_progress | audited
+target_standard: "WCAG 2.2 AA"
+feedback_channel: "[SOURCE_NEEDED: accessible feedback email or https form URL]"
+acknowledge_business_days: 2
+substantive_response_business_days: 10
+last_reviewed_at: "2026-12-21"
+audit: null # when conformance_status is audited: { date, auditor, report_url }
+uses_overlay: false

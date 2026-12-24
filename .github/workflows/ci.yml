@@ -1,0 +1,143 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  quality:
+    name: Quality (format, lint, types, unit tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test:unit
+
+  build:
+    name: Production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+
+  db:
+    name: Database (migrations, RLS, generated types)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@v3.2.0
+        with:
+          version: 3.7.0
+      - name: Start local Supabase stack
+        run: |
+          if ! supabase start > /tmp/supabase-start.log 2>&1; then
+            grep -viE 'secret|publishable|anon_key|service_role|jwt|password' /tmp/supabase-start.log | tail -n 60
+            exit 1
+          fi
+          rm -f /tmp/supabase-start.log
+      - name: Replay migrations and seed from zero
+        run: supabase db reset
+      - name: Run RLS integration tests
+        # Keep local keys in this step only; never write them to GITHUB_ENV or logs.
+        run: |
+          set -euo pipefail
+          status_env="$(
+            supabase status -o env \
+              --override-name api.url=NEXT_PUBLIC_SUPABASE_URL \
+              --override-name auth.publishable_key=NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY \
+              --override-name auth.secret_key=SUPABASE_SERVICE_ROLE_KEY \
+              | sed -E 's/^([A-Za-z_][A-Za-z0-9_]*)="(.*)"$/\1=\2/'
+          )"
+          while IFS= read -r line; do
+            case "$line" in
+              NEXT_PUBLIC_SUPABASE_URL=*|NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=*|SUPABASE_SERVICE_ROLE_KEY=*)
+                key="${line%%=*}"
+                value="${line#*=}"
+                export "${key}=${value}"
+                if [ "$key" != "NEXT_PUBLIC_SUPABASE_URL" ]; then
+                  printf '::add-mask::%s\n' "$value"
+                fi
+                ;;
+            esac
+          done <<< "$status_env"
+          pnpm test:integration
+      - name: Regenerate database types
+        run: pnpm db:types
+      - name: Upload generated database types
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: generated-db-types
+          path: src/lib/db/types.ts
+          if-no-files-found: error
+          retention-days: 14
+      - name: Fail on generated-type drift
+        run: git diff --exit-code -- src/lib/db/types.ts
+      - name: Stop local Supabase stack
+        if: always()
+        run: supabase stop --no-backup
+
+  browser:
+    name: E2E and accessibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Build application
+        run: pnpm build
+      - name: Run end-to-end tests
+        run: pnpm test:e2e
+      - name: Run accessibility tests
+        run: pnpm test:a11y
+      - name: Upload Playwright artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: playwright-artifacts
+          path: |
+            playwright-report
+            test-results
+          if-no-files-found: ignore
+          retention-days: 7
